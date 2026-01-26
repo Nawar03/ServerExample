@@ -13,7 +13,7 @@ const db = mysql.createConnection({
   host: 'localhost',
   user: 'root',
   password: 'AlmuohiNoolie2003@!', // use your MySQL password if needed
-  database: 'userDB'
+  database: 'userdb'
 });
 
 app.get('/hello-user', (req, res) => {
@@ -44,7 +44,7 @@ const sql = `
 SELECT * FROM users
 WHERE username = ? AND password = ?
 `;
-db.query(sql, [username, req.body.password], (err, results) => {
+db.query(sql, [username, hashedPassword], (err, results) => {
 if (err) {
 console.error(err);
 return res.status(500).send('Server error');
@@ -56,6 +56,31 @@ res.send('Invalid username or password.');
 }
 });
 });
+
+app.post('/create-user', (req, res) => {
+const username = req.body.username;
+const hashedPassword = crypto
+.createHash('sha256')
+.update(req.body.password)
+.digest('hex');
+const firstName = req.body.first_name;
+const lastName = req.body.last_name;
+const birthday = req.body.birthday;
+
+const sql = `
+INSERT INTO users (username, password, first_name, last_name, birthday)
+   VALUES (?, ?, ?, ?, ?)
+`;
+db.query(sql, [username, hashedPassword, firstName, lastName, birthday], (err, results) => {
+if (err) {
+  console.error(err);
+return res.status(500).send('Server error');
+}
+res.send('The User has been created successfully.')
+});
+});
+
+
 
 app.use((req, res) => {
   res.status(404).send('Not Found');
